@@ -1,53 +1,89 @@
-import 'package:dasturnomi/src/features/admin/admin_home/repository/home_repository.dart';
-import 'package:material_ui/material_ui.dart';
-
-enum HomeStatus { loading, success, error }
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:dasturnomi/src/core/model/samsa_model.dart';
 
 class HomeProvider extends ChangeNotifier {
-  HomeStatus status = HomeStatus.loading;
-  List data = [];
-  String deletingID = "";
-  Future<void> getLaptops() async {
+  static const String _apiUrl = 'https://6b043efc9e7cafb37dc01ceb.mockapi.io/samsa';
+
+  List<SamsaModel> _allSamsas = [];
+  List<SamsaModel> _filteredSamsas = [];
+  bool _isLoading = true;
+  int _currentTab = 0;
+
+  List<SamsaModel> get filteredSamsas => _filteredSamsas;
+  bool get isLoading => _isLoading;
+  int get currentTab => _currentTab;
+  int get totalCount => _allSamsas.length;
+
+  HomeProvider() {
+    fetchSamsas();
+  }
+
+  void setTab(int index) {
+    _currentTab = index;
+    notifyListeners();
+  }
+
+  Future<void> fetchSamsas() async {
+    _isLoading = true;
+    notifyListeners();
+
     try {
-      final result = await HomeRepository.GetSamsa();
-      status = HomeStatus.success;
-      data = result;
-      notifyListeners();
-    } catch (e) {
-      status = HomeStatus.error;
+      final response = await http.get(Uri.parse(_apiUrl));
+      if (response.statusCode == 200) {
+        final List<dynamic> decoded = json.decode(response.body);
+        _allSamsas = decoded.map((e) => SamsaModel.fromJson(e)).toList();
+        _filteredSamsas = _allSamsas;
+      }
+    } catch (_) {
+      // Handle error silently or log it
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
 
-  Future<void> qoshish(
-    String gpu,
-    String image,
-    String brand,
-    String model,
-  ) async {
-    isLoading.value = true;
-    try {
-      isLoading.value = false;
-      getLaptops();
-    } catch (e) {
-      isLoading.value = false;
-      print('Error keldi');
+  void searchSamsas(String query) {
+    final q = query.toLowerCase();
+    if (q.isEmpty) {
+      _filteredSamsas = _allSamsas;
+    } else {
+      _filteredSamsas = _allSamsas.where((item) {
+        return item.name.toLowerCase().contains(q) ||
+            item.ingredients.toLowerCase().contains(q);
+      }).toList();
     }
+    notifyListeners();
   }
 
-  Future<void> ochirish(String id) async {
-    deletingID = id;
-    isDeleting.value = true;
+  Future<void> addSamsa({
+    required String name,
+    required String ingredients,
+    required String dough,
+    required String quality,
+    required String price,
+  }) async {
     try {
-      await HomeRepository.SamsaDelete(id);
-      isDeleting.value = false;
-      getLaptops();
-    } catch (e) {
-      print('Error on deleting $e');
-      isDeleting.value = false;
-    }
+      await http.post(
+        Uri.parse(_apiUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({
+          'name': name,
+          'ingredients': ingredients,
+          'dough': dough,
+          'quality': quality,
+          'price': price,
+        }),
+      );
+      await fetchSamsas();
+    } catch (_) {}
+  }
+
+  Future<void> deleteSamsa(String id) async {
+    try {
+      await http.delete(Uri.parse('$_apiUrl/$id'));
+      await fetchSamsas();
+    } catch (_) {}
   }
 }
-
-ValueNotifier<bool> isLoading = ValueNotifier(false);
-ValueNotifier<bool> isDeleting = ValueNotifier(false);
