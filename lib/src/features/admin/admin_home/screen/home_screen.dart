@@ -1,17 +1,17 @@
 import 'package:dasturnomi/src/core/const/appcolors.dart';
 import 'package:dasturnomi/src/features/admin/admin_home/provider/home_provider.dart';
 import 'package:dasturnomi/src/features/admin/admin_home/widgets/TopAppBar.dart';
-import 'package:dasturnomi/src/features/admin/admin_home/widgets/bottom_nav.dart';
+import 'package:dasturnomi/src/features/admin/admin_home/widgets/nav_bar_widget.dart';
 import 'package:dasturnomi/src/features/admin/admin_home/widgets/header_widget.dart';
-import 'package:dasturnomi/src/features/admin/admin_home/widgets/samsa_item_card.dart';
-import 'package:dasturnomi/src/features/admin/admin_home/widgets/stat_card.dart';
+import 'package:dasturnomi/src/features/admin/admin_home/widgets/.g';et
+import 'package:dasturnomi/src/features/admin/admin_home/widgets/stat_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  @override
+  @override 
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => HomeProvider(),
@@ -43,7 +43,7 @@ class _HomeView extends StatelessWidget {
                     const SizedBox(height: 24),
                     buildHeroHeader(),
                     const SizedBox(height: 24),
-                    _buildStatsRow(provider),
+                    buildStatsRow(provider),
                     const SizedBox(height: 24),
                     const Text(
                       'Your samsa types',
@@ -55,9 +55,9 @@ class _HomeView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _buildSearchBar(provider),
+                    buildSearchBar(provider),
                     const SizedBox(height: 16),
-                    _buildSamsaList(provider, context),
+                    buildSamsaList(provider, context),
                     const SizedBox(height: 20),
                   ],
                 ),
@@ -148,9 +148,7 @@ class _HomeView extends StatelessWidget {
         final item = provider.filteredSamsas[index];
         return SamsaItemCard(
           item: item,
-          onEdit: () {
-            // Implement edit handling here if needed
-          },
+          onEdit: () {},
           onDelete: () => provider.deleteSamsa(item.id),
         );
       },

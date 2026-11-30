@@ -30,7 +30,7 @@ class buildHeroHeader extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         ElevatedButton.icon(
-          onPressed: _showAddSamsaDialog,
+          onPressed: (){},
           icon: const Icon(Icons.add, size: 20, color: Colors.white),
           label: const Text(
             'Add samsa type',
