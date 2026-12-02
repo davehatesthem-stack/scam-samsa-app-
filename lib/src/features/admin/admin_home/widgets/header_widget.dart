@@ -1,8 +1,10 @@
 import 'package:dasturnomi/src/core/const/appcolors.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:dasturnomi/src/features/admin/admin_home/provider/home_provider.dart';
 
-class buildHeroHeader extends StatelessWidget {
-  const buildHeroHeader({super.key});
+class BuildHeroHeader extends StatelessWidget {
+  const BuildHeroHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,9 @@ class buildHeroHeader extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         ElevatedButton.icon(
-          onPressed: (){},
+          onPressed: () {
+            context.read<HomeProvider>().showAddSamsaDialog(context);
+          },
           icon: const Icon(Icons.add, size: 20, color: Colors.white),
           label: const Text(
             'Add samsa type',

@@ -9,7 +9,7 @@ class buildTopAppBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        SvgPicture.asset('assets/icons/logo_brand.svg', width: 77, height: 52),
+        SvgPicture.asset('assets/icons/logo_brand.svg'),
         const SizedBox(width: 12),
         const Text(
           'Samsa Admin',
